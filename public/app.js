@@ -440,14 +440,14 @@ async function refreshStatus() {
       els.modeBadge.className = "badge err";
       els.modelChipDot.classList.add("off");
     } else {
-      els.modeBadge.textContent = s.mode === "api" ? "接 API" : "直接绑定";
+      els.modeBadge.textContent = s.mode === "api" ? "接 API" : "绑定优先";
       els.modeBadge.className = "badge ok";
       els.modelChipDot.classList.remove("off");
     }
 
     els.bindStatus.textContent =
       `KV：${s.kv ? "已绑定" : "未绑定（模型库与 API 配置无法保存）"}　·　` +
-      `调用方式：${s.mode === "api" ? "接 API" : s.mode === "binding" ? "直接绑定" : "未配置"}`;
+      `调用方式：${s.mode === "api" ? "接 API" : s.mode === "binding" ? "绑定优先（失败才走 API）" : "未配置"}`;
 
     if (s.accountId && !els.accountId.value) els.accountId.placeholder = `已保存：${s.accountId}`;
     if (s.apiBase && !els.apiBase.value) els.apiBase.value = s.apiBase;
