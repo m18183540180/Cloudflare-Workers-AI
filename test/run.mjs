@@ -21,6 +21,24 @@ function fakeKv() {
 
 /* ---------------------------------------------------------------- 假绑定 */
 
+function fakeAICompat(text = "兼容你好") {
+  return {
+    async run(model, opts) {
+      if (!opts.stream) return { choices: [{ message: { content: text } }] };
+      const encoder = new TextEncoder();
+      return new ReadableStream({
+        start(controller) {
+          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text.slice(0, 2) } }] })}\n\n`));
+          setTimeout(() => {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ choices: [{ delta: { content: text.slice(2) } }] })}\n\n`));
+            controller.close();
+          }, 30);
+        },
+      });
+    },
+  };
+}
+
 function fakeAI(text = "绑定你好") {
   return {
     async run(model, opts) {
@@ -305,6 +323,17 @@ console.log("\n[5] 同时存在时绑定优先");
 
   const s = await (await worker.fetch(req("/api/status"), env)).json();
   check("状态 mode = binding", s.mode === "binding", JSON.stringify(s));
+}
+
+console.log("\n[5b] OpenAI 兼容返回格式（新版模型）");
+{
+  const env = { ASSETS: fakeAssets, KV: fakeKv(), AI: fakeAICompat("兼容你好") };
+  const chat = await worker.fetch(postJson("/api/chat", { messages: [{ role: "user", content: "x" }] }), env);
+  const { text } = await readSse(chat);
+  check("流式兼容解析", text === "兼容你好", `得到:${text}`);
+
+  const plain = await (await worker.fetch(postJson("/api/chat", { messages: [{ role: "user", content: "x" }], stream: false }), env)).json();
+  check("非流式兼容解析", plain.text === "兼容你好", JSON.stringify(plain));
 }
 
 console.log("\n[6] 清除配置 / 静态资源 / 404");

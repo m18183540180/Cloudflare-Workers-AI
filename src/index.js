@@ -183,9 +183,20 @@ function extractOpenAI(o) {
   return piece;
 }
 
-/** Workers AI binding 格式：{ response: "..." } */
+/** Workers AI binding 格式：老模型 { response: "..." }，新模型 OpenAI 兼容 { choices[0].delta } */
 function extractBinding(o) {
+  const viaOpenAI = extractOpenAI(o);
+  if (viaOpenAI.delta || viaOpenAI.think) return viaOpenAI;
   return o?.response ? { delta: o.response } : {};
+}
+
+/** 非流式结果取文本：兼容 string / { response } / OpenAI 兼容 { choices[0].message } */
+function textOfResult(result) {
+  if (typeof result === "string") return result;
+  if (!result) return "";
+  if (result.response) return result.response;
+  const msg = result?.choices?.[0]?.message || {};
+  return msg.content || msg.reasoning_content || msg.reasoning || "";
 }
 
 /* ---------------------------------------------------------------- 聊天 */
@@ -224,7 +235,7 @@ async function handleChat(request, env) {
 
     if (!bindError) {
       if (!stream) {
-        const text = typeof result === "string" ? result : result?.response ?? "";
+        const text = textOfResult(result);
         if (!text) return json({ error: "模型没有返回内容" }, 502);
         return json({ text });
       }
