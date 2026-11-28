@@ -639,3 +639,39 @@ button { cursor: pointer; border: none; background: none; }
 .think:empty { display: none; }
 
 .hidden { display: none !important; }
+
+/* hidden 属性必须压过上面的 display:flex，否则弹窗/设置页永远关不掉 */
+[hidden] { display: none !important; }
+
+/* ---------- 警告条 / 聊天框模型选择 ---------- */
+.warn {
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border: 1px solid #f6c9cb;
+  background: #fff5f5;
+  color: #e5484d;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.model-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text);
+}
+.model-row:hover { border-color: #cfd6e4; background: #fafbff; }
+.model-row.active { border-color: var(--blue); background: var(--blue-soft); }
+.model-row .m-main { flex: 1; min-width: 0; }
+.model-row .m-id { font-size: 13px; word-break: break-all; }
+.model-row .m-note { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.model-row .m-check { color: var(--blue); font-weight: 700; }

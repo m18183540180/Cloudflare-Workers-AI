@@ -27,15 +27,31 @@ const KV_LIBRARY = "library";
 
 /** 兜底目录（无法从 Cloudflare 拉取时使用） */
 const FALLBACK_CATALOG = [
-  { id: "@cf/qwen/qwen3.8-27b", label: "Qwen 3.8 27B", task: "Text Generation", note: "中文好，带推理" },
-  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", label: "Llama 4 Scout 17B", task: "Text Generation", note: "通用均衡" },
-  { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", label: "Mistral Small 3.1 24B", task: "Text Generation", note: "轻量通用" },
-  { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", label: "Llama 3.3 70B", task: "Text Generation", note: "强，输出贵" },
-  { id: "@cf/ibm-granite/granite-4.0-h-micro", label: "Granite 4 Micro", task: "Text Generation", note: "最省额度" },
-  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", label: "Qwen2.5 Coder 32B", task: "Text Generation", note: "编程" },
-  { id: "@cf/openai/gpt-oss-120b", label: "GPT-OSS 120B", task: "Text Generation", note: "推理强（含思考）" },
-  { id: "@cf/openai/gpt-oss-20b", label: "GPT-OSS 20B", task: "Text Generation", note: "轻量推理" },
-  { id: "@cf/zai-org/glm-4.7-flash", label: "GLM 4.7 Flash", task: "Text Generation", note: "中文（含思考）" },
+  { id: "@cf/zai-org/glm-4.7-flash", label: "GLM 4.7 Flash", task: "Text Generation", note: "中文强，带思考块，响应快" },
+  { id: "@cf/qwen/qwen3.8-27b", label: "Qwen 3.8 27B", task: "Text Generation", note: "中文均衡，默认模型" },
+  { id: "@cf/openai/gpt-oss-120b", label: "GPT-OSS 120B", task: "Text Generation", note: "推理强，带思考，额度消耗高" },
+  { id: "@cf/openai/gpt-oss-20b", label: "GPT-OSS 20B", task: "Text Generation", note: "轻量推理版" },
+  { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", label: "Llama 3.3 70B", task: "Text Generation", note: "英文强，速度快" },
+  { id: "@cf/ibm-granite/granite-4.0-h-micro", label: "Granite 4 Micro", task: "Text Generation", note: "最省额度，适合长对话" },
+  { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", label: "Mistral Small 3.1", task: "Text Generation", note: "通用多语言，支持图像输入" },
+  { id: "@cf/meta/llama-4-scout-17b-16e-instruct", label: "Llama 4 Scout", task: "Text Generation", note: "多模态 MoE，均衡" },
+  { id: "@cf/google/gemma-4-26b-a4b-it", label: "Gemma 4 26B", task: "Text Generation", note: "多语言；实测偶发空回复" },
+  { id: "@cf/aisingapore/gemma-sea-lion-v4-27b-it", label: "SEA-LION v4 27B", task: "Text Generation", note: "东南亚语种优化" },
+  { id: "@cf/utter-project/eurollm-9b-it", label: "EuroLLM 9B", task: "Text Generation", note: "欧洲语种优化" },
+  { id: "@cf/swiss-ai/apertus-v1.5-8b", label: "Apertus 1.5 8B", task: "Text Generation", note: "多语言小模型" },
+  { id: "@cf/qwen/qwen2.5-coder-32b-instruct", label: "Qwen2.5 Coder 32B", task: "Text Generation", note: "编程专用" },
+  { id: "@cf/mistral/mistral-7b-instruct-v0.2-lora", label: "Mistral 7B LoRA", task: "Text Generation", note: "LoRA 基座，需自备适配器" },
+  { id: "@cf/meta/llama-guard-3-8b", label: "Llama Guard 3 8B", task: "Text Generation", note: "内容安全分类模型，不适合聊天" },
+  { id: "@cf/meta/llama-3.2-11b-vision-instruct", label: "Llama 3.2 11B Vision", task: "Text Generation", note: "图像理解，需带图片输入" },
+  { id: "@cf/zai-org/glm-5.3", label: "GLM 5.3", task: "Text Generation", note: "旗舰编程模型，需付费档" },
+  { id: "@cf/deepseek-ai/deepseek-v4.1-flash-1017", label: "DeepSeek V4.1 Flash", task: "Text Generation", note: "MoE 多模态，需付费档" },
+  { id: "@cf/thinkingmachines/inkling-2-small", label: "Inkling 2 Small", task: "Text Generation", note: "多模态 MoE，需付费档" },
+  { id: "@cf/daily-co/phonellm-mini-alpha-2", label: "PhoneLLM Mini", task: "Text Generation", note: "语音代理场景专用" },
+  { id: "@cf/cloudflare/clairic", label: "Clairic", task: "Text Generation", note: "结构化数值决策模型" },
+  { id: "@cf/cloudflare/clairic-flash", label: "Clairic Flash", task: "Text Generation", note: "结构化数值决策，快速版" },
+  { id: "@cf/cloudflare/clef", label: "Clef 27B", task: "Text Generation", note: "多模态结构化问答" },
+  { id: "@cf/cloudflare/clef-flash", label: "Clef Flash 9B", task: "Text Generation", note: "结构化问答，快速版" },
+  { id: "@cf/cloudflare/clef-omni", label: "Clef Omni", task: "Text Generation", note: "多模态结构化问答 30B" },
 ];
 
 /* ------------------------------------------------------------------ 工具 */
@@ -448,6 +464,23 @@ async function handleClearSettings(env) {
   return json({ ok: true });
 }
 
+/** 只改默认模型，保留其余配置（聊天框切换模型时用） */
+async function handleSetModel(request, env) {
+  const kv = kvOf(env);
+  if (!kv) return json({ error: "未绑定 KV，模型选择无法同步" }, 400);
+
+  const body = await request.json().catch(() => ({}));
+  const model = String(body.model || "").trim();
+  if (!model) return json({ error: "缺少 model" }, 400);
+
+  const existing = (await readSettings(env)) || {};
+  const next = { ...existing, model };
+  if (!next.mode) next.mode = aiOf(env) ? "binding" : "api";
+
+  await writeJsonKv(env, KV_SETTINGS, next);
+  return json({ ok: true, model });
+}
+
 /* ---------------------------------------------------------------- 入口 */
 
 export default {
@@ -469,6 +502,8 @@ export default {
           return handleTest(request, env);
         case "POST /api/settings":
           return handleSaveSettings(request, env);
+        case "POST /api/model":
+          return handleSetModel(request, env);
         case "DELETE /api/settings":
           return handleClearSettings(env);
         case "POST /api/chat":

@@ -31,6 +31,7 @@ const els = {
   apiBase: $("apiBase"),
   aiPill: $("aiPill"),
   apiPill: $("apiPill"),
+  bindWarn: $("bindWarn"),
   modelActions: $("modelActions"),
   testModelBtn: $("testModelBtn"),
   addModelBtn: $("addModelBtn"),
@@ -432,6 +433,7 @@ async function refreshStatus() {
     setPill(els.apiPill, s.apiBound);
 
     els.modelActions.hidden = !(s.ai || s.apiBound);
+    els.bindWarn.hidden = !(s.ai && !s.apiBound);
 
     if (s.mode === "none") {
       els.modeBadge.textContent = "未配置";
@@ -498,6 +500,89 @@ function renderModelSelect() {
 function updateChip() {
   const label = selectedModel ? selectedModel.replace("@cf/", "") : "未添加模型";
   els.modelChipText.textContent = label;
+  els.modelChip.classList.toggle("empty", !selectedModel);
+}
+
+/* 把当前选择的模型写进 KV，多设备一致 */
+async function saveModelToKv(id) {
+  if (!id) return;
+  try {
+    await fetch("/api/model", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ model: id }),
+    });
+  } catch {
+    /* 离线或 KV 未绑定：本地已保存，不打断使用 */
+  }
+}
+
+/* 聊天框里直接选模型，不用回设置页 */
+function openModelPicker() {
+  const body = document.createElement("div");
+
+  if (serverStatus.ai && !serverStatus.apiBound) {
+    const warn = document.createElement("div");
+    warn.className = "warn";
+    warn.textContent = "警告：只绑定无法获取完整模型列表，需添加 API";
+    body.appendChild(warn);
+  }
+
+  if (library.length === 0) {
+    body.appendChild(emptyLine("模型库是空的，先去设置里「获取模型」或「添加模型」。"));
+    const foot = document.createElement("div");
+    foot.style.marginTop = "12px";
+    const go = document.createElement("button");
+    go.className = "ghost strong";
+    go.textContent = "去设置添加模型";
+    go.onclick = () => {
+      closeModal();
+      openSettings();
+    };
+    foot.appendChild(go);
+    body.appendChild(foot);
+    openModal("选择模型", body, null);
+    return;
+  }
+
+  for (const m of library) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "model-row" + (m.id === selectedModel ? " active" : "");
+
+    const main = document.createElement("div");
+    main.className = "m-main";
+    const idEl = document.createElement("div");
+    idEl.className = "m-id";
+    idEl.textContent = m.label && m.label !== m.id ? `${m.label}` : m.id;
+    main.appendChild(idEl);
+    const note = document.createElement("div");
+    note.className = "m-note";
+    note.textContent = m.note || m.id;
+    main.appendChild(note);
+    row.appendChild(main);
+
+    if (m.id === selectedModel) {
+      const check = document.createElement("span");
+      check.className = "m-check";
+      check.textContent = "✓";
+      row.appendChild(check);
+    }
+
+    row.onclick = () => pickModel(m.id);
+    body.appendChild(row);
+  }
+
+  openModal(`选择模型（${library.length}）`, body, null);
+}
+
+function pickModel(id) {
+  selectedModel = id;
+  persist();
+  updateChip();
+  closeModal();
+  toast(`已切换：${id.replace("@cf/", "")}`);
+  saveModelToKv(id);
 }
 
 /* ------------------------------------------------------- 设置：模型库操作 */
@@ -858,7 +943,7 @@ els.expandBtn.addEventListener("click", () => {
 els.settingsBtn.addEventListener("click", openSettings);
 els.closeSettings.addEventListener("click", closeSettingsView);
 els.closeSettings2.addEventListener("click", closeSettingsView);
-els.modelChip.addEventListener("click", openSettings);
+els.modelChip.addEventListener("click", openModelPicker);
 
 els.fetchModelBtn.addEventListener("click", openFetchModal);
 els.addModelBtn.addEventListener("click", openAddModal);
@@ -870,6 +955,7 @@ els.modelSelect.addEventListener("change", () => {
   selectedModel = els.modelSelect.value;
   persist();
   updateChip();
+  saveModelToKv(selectedModel);
 });
 
 els.modalClose.addEventListener("click", closeModal);
