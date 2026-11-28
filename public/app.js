@@ -434,7 +434,7 @@ async function refreshStatus() {
     setPill(els.apiPill, s.apiBound);
 
     els.modelActions.hidden = !(s.ai || s.apiBound);
-    els.bindWarn.hidden = !s.ai;
+    els.bindWarn.hidden = !(s.ai && !s.apiBound);
 
     if (s.mode === "none") {
       els.modeBadge.textContent = "未配置";
@@ -522,7 +522,7 @@ async function saveModelToKv(id) {
 function openModelPicker() {
   const body = document.createElement("div");
 
-  if (serverStatus.ai) {
+  if (serverStatus.ai && !serverStatus.apiBound) {
     const warn = document.createElement("div");
     warn.className = "warn";
     warn.textContent = "警告：只绑定无法获取完整模型列表，需绑定API";
