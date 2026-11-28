@@ -1,0 +1,22 @@
+name = "cf-ai-chat"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# ---------------------------------------------------------------- 静态资源
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+# ---------------------------------------------------------------- KV（接 API 模式需要）
+# 创建：npx wrangler kv namespace create KV
+# 然后把返回的 id 填到下面（绑定名保持 KV，代码同时兼容 kv）
+#
+# [[kv_namespaces]]
+# binding = "KV"
+# id = "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+
+# ---------------------------------------------------------------- Workers AI 绑定（直连模式需要）
+# 绑定名保持 AI，代码同时兼容 ai
+#
+# [ai]
+# binding = "AI"

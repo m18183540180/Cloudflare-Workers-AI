@@ -1,0 +1,16 @@
+{
+  "name": "cf-ai-chat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker + Workers AI 自托管聊天站",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test/run.mjs",
+    "kv:create": "wrangler kv namespace create KV"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

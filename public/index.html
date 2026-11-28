@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Workers AI Chat</title>
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230F6FFF'/><path d='M10 10h12v8a4 4 0 0 1-4 4h-4l-4 3z' fill='white'/></svg>" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <!-- 侧边栏 -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-head">
+          <div class="brand">
+            <span class="brand-mark"></span>
+            <span class="brand-name">Chatbox</span>
+          </div>
+          <button class="icon-btn" id="collapseBtn" title="收起侧栏" aria-label="收起侧栏">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <button class="new-chat" id="newChatBtn">
+          <span class="plus">+</span>
+          <span>新对话</span>
+        </button>
+
+        <nav class="conv-list" id="convList" aria-label="对话列表"></nav>
+
+        <div class="sidebar-foot">
+          <button class="foot-btn" id="settingsBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 8.9 19a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 5 8.9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9.5a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+            <span>设置</span>
+          </button>
+        </div>
+      </aside>
+
+      <button class="expand-btn" id="expandBtn" title="展开侧栏" aria-label="展开侧栏">
+        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <!-- 聊天区 -->
+      <main class="main" id="main">
+        <section class="chat-view" id="chatView">
+          <div class="messages" id="messages"></div>
+
+          <div class="composer-wrap">
+            <div class="composer">
+              <textarea id="input" rows="1" placeholder="在这里输入你的问题..." autocomplete="off"></textarea>
+              <div class="composer-bar">
+                <button class="chip" id="modelChip" title="切换模型">
+                  <span class="chip-dot"></span>
+                  <span id="modelChipText">未选择模型</span>
+                </button>
+                <button class="send-btn" id="sendBtn" title="发送" aria-label="发送">
+                  <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V6M6 12l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="composer-hint">AI 可能出错，请核实重要信息。</div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 设置页 -->
+      <section class="settings" id="settingsView" hidden>
+        <header class="settings-head">
+          <h1>设置</h1>
+          <div class="settings-head-actions">
+            <button class="key-btn" id="closeSettings" title="关闭">ESC</button>
+            <button class="icon-btn round" id="closeSettings2" title="关闭" aria-label="关闭">
+              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="settings-body">
+          <!-- 模型 -->
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>模型</h2>
+                <p class="muted">两种接入方式任选其一，也可都填（有 API 时优先走 API）。</p>
+              </div>
+              <span class="badge" id="modeBadge">未配置</span>
+            </div>
+
+            <div class="field-grid">
+              <label class="field">
+                <span>账户 ID</span>
+                <input type="text" id="accountId" placeholder="填写 Cloudflare Account ID" spellcheck="false" />
+              </label>
+              <label class="field">
+                <span>API</span>
+                <input type="password" id="apiToken" placeholder="填写 API Token" spellcheck="false" />
+              </label>
+              <label class="field field-wide">
+                <span>自定义端点（可选）</span>
+                <input type="text" id="apiBase" placeholder="默认 https://api.cloudflare.com/client/v4" spellcheck="false" />
+              </label>
+            </div>
+
+            <div class="bind-list">
+              <div class="bind-row">
+                <span class="bind-name">绑定 Worker AI</span>
+                <span class="pill off" id="aiPill"><i></i>未绑定</span>
+              </div>
+              <div class="bind-row">
+                <span class="bind-name">API 绑定</span>
+                <span class="pill off" id="apiPill"><i></i>未绑定</span>
+              </div>
+            </div>
+
+            <!-- 有任一绑定后出现的操作区 -->
+            <div class="model-actions" id="modelActions" hidden>
+              <button class="ghost" id="testModelBtn" disabled>测试模型</button>
+              <button class="ghost" id="addModelBtn">添加模型</button>
+              <button class="ghost strong" id="fetchModelBtn">获取模型</button>
+            </div>
+
+            <label class="field">
+              <span>默认模型</span>
+              <select id="modelSelect"></select>
+            </label>
+
+            <div class="status-line" id="bindStatus">正在读取状态…</div>
+
+            <div class="card-foot">
+              <span class="muted small" id="saveHint"></span>
+              <button class="primary" id="saveBtn">保存配置</button>
+            </div>
+          </section>
+
+          <!-- 缓存 -->
+          <section class="card">
+            <div class="card-head">
+              <div>
+                <h2>缓存</h2>
+                <p class="muted">聊天记录保存在本浏览器，不会上传。</p>
+              </div>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="alsoClearApi" />
+              <span>同时清除服务器端保存的 API 配置与模型库</span>
+            </label>
+            <div class="card-foot">
+              <span class="muted small" id="cacheHint"></span>
+              <button class="danger" id="clearCacheBtn">清除缓存</button>
+            </div>
+          </section>
+
+          <p class="footer-note">Workers AI Chat · Cloudflare Worker 自托管</p>
+        </div>
+      </section>
+
+      <!-- 弹窗 -->
+      <div class="modal-backdrop" id="modal" hidden>
+        <div class="modal" role="dialog" aria-modal="true">
+          <header class="modal-head">
+            <h3 id="modalTitle">标题</h3>
+            <button class="icon-btn" id="modalClose" aria-label="关闭">
+              <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </header>
+          <div class="modal-body" id="modalBody"></div>
+          <footer class="modal-foot" id="modalFoot"></footer>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
