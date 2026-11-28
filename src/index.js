@@ -207,12 +207,35 @@ async function handleChat(request, env) {
   const model = body.model || settings.model || DEFAULT_MODEL;
   const stream = body.stream !== false;
 
-  const viaApi = hasApiConfig(settings);
   const ai = aiOf(env);
+  const viaApi = hasApiConfig(settings);
 
   if (!viaApi && !ai) return json({ error: "未填写 API 或未绑定 AI 调用" }, 400);
 
-  // 1) 接 API
+  // 1) 优先走 Workers AI 绑定
+  let bindError = null;
+  if (ai) {
+    let result;
+    try {
+      result = await ai.run(model, { messages, stream });
+    } catch (err) {
+      bindError = err;
+    }
+
+    if (!bindError) {
+      if (!stream) {
+        const text = typeof result === "string" ? result : result?.response ?? "";
+        if (!text) return json({ error: "模型没有返回内容" }, 502);
+        return json({ text });
+      }
+      return new Response(normalizeStream(result, extractBinding), { headers: sseHeaders });
+    }
+
+    // 绑定失败：没配 API 直接报错，配了才降级走 API
+    if (!viaApi) return json({ error: `调用绑定失败：${bindError.message}` }, 502);
+  }
+
+  // 2) 绑定不可用（或调用失败）时走 API
   if (viaApi) {
     const endpoint = `${apiBaseOf(settings)}/accounts/${encodeURIComponent(settings.accountId)}/ai/v1/chat/completions`;
 
@@ -249,21 +272,7 @@ async function handleChat(request, env) {
     return new Response(normalizeStream(upstream.body, extractOpenAI), { headers: sseHeaders });
   }
 
-  // 2) 直接绑定
-  let result;
-  try {
-    result = await ai.run(model, { messages, stream });
-  } catch (err) {
-    return json({ error: `调用绑定失败：${err.message}` }, 502);
-  }
-
-  if (!stream) {
-    const text = typeof result === "string" ? result : result?.response ?? "";
-    if (!text) return json({ error: "模型没有返回内容" }, 502);
-    return json({ text });
-  }
-
-  return new Response(normalizeStream(result, extractBinding), { headers: sseHeaders });
+  return json({ error: "没有可用的调用通道" }, 500);
 }
 
 /* ---------------------------------------------------------------- 状态 */
@@ -278,8 +287,8 @@ async function handleStatus(env) {
   const library = await readJsonKv(env, KV_LIBRARY, []);
 
   let mode = "none";
-  if (apiBound) mode = "api";
-  else if (ai) mode = "binding";
+  if (ai) mode = "binding";
+  else if (apiBound) mode = "api";
 
   return json({
     kv,

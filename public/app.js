@@ -524,7 +524,7 @@ function openModelPicker() {
   if (serverStatus.ai && !serverStatus.apiBound) {
     const warn = document.createElement("div");
     warn.className = "warn";
-    warn.textContent = "警告：只绑定无法获取完整模型列表，需添加 API";
+    warn.textContent = "警告：只绑定无法获取完整模型列表，需绑定API";
     body.appendChild(warn);
   }
 

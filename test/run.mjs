@@ -295,13 +295,16 @@ console.log("\n[4] 绑定缺失的拒绝");
   check("提示未绑定 AI", String(body.error).includes("未绑定 AI"), JSON.stringify(body));
 }
 
-console.log("\n[5] 同时存在时 API 优先");
+console.log("\n[5] 同时存在时绑定优先");
 {
-  const env = { ASSETS: fakeAssets, KV: fakeKv(), AI: fakeAI("不应出现") };
+  const env = { ASSETS: fakeAssets, KV: fakeKv(), AI: fakeAI("来自绑定") };
   await worker.fetch(postJson("/api/settings", { mode: "api", apiToken: "t", accountId: "a", apiBase: API_BASE }), env);
   const chat = await worker.fetch(postJson("/api/chat", { messages: [{ role: "user", content: "x" }] }), env);
   const { text } = await readSse(chat);
-  check("API 优先", text === "你好，世界", `得到:${text}`);
+  check("绑定优先", text === "来自绑定", `得到:${text}`);
+
+  const s = await (await worker.fetch(req("/api/status"), env)).json();
+  check("状态 mode = binding", s.mode === "binding", JSON.stringify(s));
 }
 
 console.log("\n[6] 清除配置 / 静态资源 / 404");
