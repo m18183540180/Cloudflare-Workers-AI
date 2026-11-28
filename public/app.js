@@ -177,6 +177,7 @@ function buildMessage(role, content, think) {
   avatar.textContent = role === "user" ? "我" : "AI";
 
   const holder = document.createElement("div");
+  holder.className = "msg-body";
 
   let thinkBox = null;
   if (role !== "user") {
