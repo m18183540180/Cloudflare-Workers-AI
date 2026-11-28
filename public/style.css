@@ -675,3 +675,6 @@ button { cursor: pointer; border: none; background: none; }
 .model-row .m-id { font-size: 13px; word-break: break-all; }
 .model-row .m-note { font-size: 12px; color: var(--text-3); margin-top: 2px; }
 .model-row .m-check { color: var(--blue); font-weight: 700; }
+
+.repo-link { color: var(--blue); text-decoration: none; word-break: break-all; }
+.repo-link:hover { text-decoration: underline; }
